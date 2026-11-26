@@ -104,7 +104,9 @@ func (s *Server) handleControl(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	login, user, ok := s.authRequest(r)
 	if !ok {
-		w.Header().Set("WWW-Authenticate", `Basic realm="Master ST"`)
+		if r.Header.Get("X-Requested-With") == "" {
+			w.Header().Set("WWW-Authenticate", `Basic realm="Master ST"`)
+		}
 		http.Error(w, "unauthorized", 401)
 		return
 	}

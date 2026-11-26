@@ -54,7 +54,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let token=localStorage.getItem('mst_auth')||'',cfg={},sys={},live={a:{},s:{}},sysinfo=null,ws=null,filter=localStorage.getItem('mst_filter')||'',logs=[];
 if(localStorage.getItem('mst_theme')==='light')document.body.classList.add('light');
 function toast(t,err){const d=document.createElement('div');if(err)d.className='e';d.textContent=t;$('#toast').append(d);setTimeout(()=>d.remove(),4000)}
-async function api(cmd,o={}){const r=await fetch('/control/',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Basic '+btoa(unescape(encodeURIComponent(token)))},body:JSON.stringify({cmd,...o})});
+async function api(cmd,o={}){const r=await fetch('/control/',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'mst',Authorization:'Basic '+btoa(unescape(encodeURIComponent(token)))},body:JSON.stringify({cmd,...o})});
  if(r.status==401){logout();throw new Error('unauthorized')}const j=await r.json();if(j&&j.error&&cmd!=='update-check'){toast(j.error,1);throw new Error(j.error)}return j}
 function logout(){token='';localStorage.removeItem('mst_auth');if(ws)ws.close();showLogin()}
 function showLogin(){$('#app').innerHTML=`<form class="login"><h1><span class="logo"><b>ST</b> Master ST</span></h1><input id="lu" placeholder="Login" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password"><button class="btn p" style="width:100%">Sign in</button></form>`;
