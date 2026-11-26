@@ -109,7 +109,7 @@ func main() {
 	m.Passive = *passive
 	web, _ := fs.Sub(webFS, "web")
 	srv := &api.Server{Cfg: cfg, M: m, Log: log, Web: web, Started: time.Now(),
-		Updater: &api.Updater{Bin: bin, Before: m.StopAll}}
+		Updater: &api.Updater{Bin: bin, Before: func() { stopWithin(m, 3*time.Second) }}}
 	m.OnEvent = func(_ string, d map[string]any) { srv.Broadcast(d) }
 	log.OnEntry = func(e engine.LogEntry) {
 		srv.Broadcast(map[string]any{"scope": "log_event", "log": []engine.LogEntry{e}})
@@ -133,7 +133,7 @@ func main() {
 		sig := make(chan os.Signal, 1)
 		signal.Notify(sig, syscall.SIGTERM, syscall.SIGINT)
 		<-sig
-		m.StopAll()
+		stopWithin(m, 3*time.Second)
 		os.Exit(0)
 	}()
 	if err := http.ListenAndServe(fmt.Sprintf(":%d", *port), h); err != nil {
@@ -174,4 +174,13 @@ func atoi(s string) int {
 		n = n*10 + int(c-'0')
 	}
 	return n
+}
+
+func stopWithin(m *engine.Manager, d time.Duration) {
+	done := make(chan struct{})
+	go func() { m.StopAll(); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(d):
+	}
 }
