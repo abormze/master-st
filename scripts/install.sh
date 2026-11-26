@@ -3,7 +3,9 @@
 # one command: curl -fsSL https://github.com/abormze/master-st/releases/latest/download/install.sh | sudo bash
 # usage: bash install.sh [port] [--passive]
 #   --passive  never tune DVB adapters (safe to run next to Astra on the same cards)
-# If /etc/astra/astra.conf exists and Master ST has no config yet, it is copied (channels, adapters, users).
+# If /etc/astra/astra.conf exists and Master ST has no config yet, it is copied (channels, adapters).
+# The admin password is then set to $MST_PASS (or a random one, printed at the end):
+#   curl -fsSL .../install.sh | sudo MST_PASS=mypass bash
 set -e
 PORT=8000; EXTRA=""
 for a in "$@"; do case "$a" in --passive|-passive) EXTRA="--passive";; *[!0-9]*|"") ;; *) PORT=$a;; esac; done
@@ -27,6 +29,10 @@ install -m 755 "$TMP/master-st" "$DIR/master-st"
 rm -rf "$TMP"
 if [ ! -f /etc/master-st/master-st.conf ] && [ -f /etc/astra/astra.conf ]; then
   cp /etc/astra/astra.conf /etc/master-st/master-st.conf; echo "imported /etc/astra/astra.conf"
+  # Astra password hashes cannot be verified by Master ST: set the admin password again
+  NP=${MST_PASS:-$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 12)}
+  "$DIR/master-st" -c /etc/master-st/master-st.conf -reset-password admin "$NP" >/dev/null
+  ADMINPASS=$NP
 fi
 "$DIR/master-st" init "$PORT" master-st $EXTRA
 systemctl daemon-reload
@@ -35,5 +41,5 @@ for i in $(seq 1 15); do curl -fs -o /dev/null "http://127.0.0.1:$PORT/" && brea
 IP=$(curl -fs -m 5 https://api.ipify.org || hostname -I | awk '{print $1}')
 echo
 echo "Master ST is running: http://$IP:$PORT"
-echo "login: admin / admin (or your Astra users if astra.conf was imported)"
+echo "login: admin / ${ADMINPASS:-admin}"
 echo "reset a password: $DIR/master-st -reset-password admin NEWPASS && systemctl restart master-st"
