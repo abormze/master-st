@@ -270,27 +270,34 @@ func (s *Server) handlePlaylist(w http.ResponseWriter, r *http.Request) {
 	q := tokenQuery(r)
 	streams := s.Cfg.List("make_stream")
 	sort.SliceStable(streams, func(i, j int) bool {
-		return config.Num(streams[i], "lcn") < config.Num(streams[j], "lcn")
+		a, b := config.Num(streams[i], "lcn"), config.Num(streams[j], "lcn")
+		if a != b {
+			return a < b
+		}
+		return config.Str(streams[i], "name") < config.Str(streams[j], "name")
 	})
+	useHLS := r.URL.Query().Has("hls") || (config.Bool(st, "http_play_hls") && !r.URL.Query().Has("ts"))
 	for _, c := range streams {
 		if !config.Enabled(c) {
 			continue
 		}
 		id, name := config.Str(c, "id"), config.Str(c, "name")
 		extra := ""
-		if g := cats[config.Str(c, "category")]; g != "" {
-			extra += fmt.Sprintf(` group-title="%s"`, g)
+		g := cats[config.Str(c, "category")]
+		if g == "" {
+			g = "-"
 		}
+		extra += fmt.Sprintf(` group-title="%s"`, g)
 		if logo := config.Str(st, "http_play_tvg_logo"); logo != "" {
 			extra += fmt.Sprintf(` tvg-logo="%s/%s.png"`, strings.TrimRight(logo, "/"), id)
 		}
-		fmt.Fprintf(&sb, "#EXTINF:-1 tvg-id=\"%s\"%s,%s\n", id, extra, name)
-		if r.URL.Query().Has("hls") {
+		fmt.Fprintf(&sb, "#EXTINF:-1%s,%s\n", extra, name)
+		if useHLS {
 			fmt.Fprintf(&sb, "%s/play/%s/index.m3u8%s\n", base, id, q)
 		} else {
 			fmt.Fprintf(&sb, "%s/play/%s%s\n", base, id, q)
 		}
 	}
-	w.Header().Set("Content-Type", "application/vnd.apple.mpegurl")
+	w.Header().Set("Content-Type", "application/x-mpegurl")
 	w.Write([]byte(sb.String()))
 }

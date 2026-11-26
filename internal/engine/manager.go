@@ -256,10 +256,22 @@ func (m *Manager) httpOutput(ctx context.Context, s *Stream, u InputURL) {
 func ServeTS(w http.ResponseWriter, r *http.Request, s *Stream) {
 	c := s.Hub.Sub(2048)
 	defer s.Hub.Unsub(c)
+	var first []byte
+	select {
+	case first = <-c:
+	case <-time.After(8 * time.Second):
+		http.Error(w, "stream is off air", http.StatusServiceUnavailable)
+		return
+	case <-r.Context().Done():
+		return
+	}
 	w.Header().Set("Content-Type", "video/MP2T")
 	w.Header().Set("Cache-Control", "no-cache")
 	w.WriteHeader(200)
 	fl, _ := w.(http.Flusher)
+	if _, err := w.Write(first); err != nil {
+		return
+	}
 	for {
 		select {
 		case <-r.Context().Done():
