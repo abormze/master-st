@@ -2,7 +2,7 @@ package version
 
 const (
 	Name    = "Master ST"
-	Version = "1.0.0"
+	Version = "1.0.1"
 )
 
 // Build is injected at link time (-X masterst/internal/version.Build=...).
