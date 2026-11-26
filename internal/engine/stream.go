@@ -137,10 +137,13 @@ func (s *Stream) playInput(ctx context.Context, idx int, raw string, timeout tim
 		PassSDT:  config.Bool(s.cfg, "pass_sdt"),
 		PassEIT:  config.Bool(s.cfg, "pass_eit"),
 		NoFilter: in.Flag("no_filter"),
+		NoSDT:    config.Bool(s.cfg, "no_sdt"),
+		NoEIT:    config.Bool(s.cfg, "no_eit"),
 	}
 	if config.Str(s.cfg, "type") == "mpts" {
 		r.PNR = 0
 	}
+	r.StripCA = in.Opt("cam") != ""
 	var key *csa.Key
 	if b := firstNonEmpty(in.Opt("biss"), config.Str(s.cfg, "biss")); b != "" {
 		key, err = csa.NewBISS(b)
@@ -148,6 +151,7 @@ func (s *Stream) playInput(ctx context.Context, idx int, raw string, timeout tim
 			s.m.Log.Error("[%s i/%d] %v", s.Name, idx+1, err)
 		} else {
 			defer key.Close()
+			r.StripCA = true
 		}
 	}
 	an := ts.NewAnalyzer()

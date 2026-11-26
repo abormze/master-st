@@ -9,6 +9,12 @@ type Remux struct {
 	PassSDT  bool
 	PassEIT  bool
 	NoFilter bool // pass all PIDs of the program's transport stream
+	NoSDT    bool
+	NoEIT    bool
+	StripCA  bool // input is descrambled: drop CA descriptors
+
+	sdtSec, eitSec      Section
+	pmtCC, sdtCC, eitCC byte
 
 	patSec  Section
 	pmtSec  Section
@@ -50,12 +56,36 @@ func (r *Remux) Process(in []byte, out []byte) []byte {
 		case pid == r.pmtPID && r.pmtPID != 0:
 			for _, sec := range r.pmtSec.Push(p) {
 				r.onPMT(sec)
+				if r.PNR != 0 && !r.NoFilter && r.PMT != nil && r.PMT.PNR == r.PNR {
+					ns, pids := rewritePMT(sec, r.StripCA, r.SetPNR)
+					if pids != nil {
+						r.pids = pids
+					}
+					out = append(out, Packetize(r.pmtPID, ns, &r.pmtCC)...)
+				}
 			}
-			out = append(out, p...)
+			if r.PNR == 0 || r.NoFilter {
+				out = append(out, p...)
+			}
 			continue
 		}
-		if r.PNR == 0 || r.NoFilter || r.pids[pid] || (pid == 0x11 && r.PassSDT) || (pid == 0x12 && r.PassEIT) || pid == 0x14 || pid == 1 {
+		switch {
+		case r.PNR == 0 || r.NoFilter || r.pids[pid]:
 			out = append(out, p...)
+		case pid == 0x11 && r.PassSDT, pid == 0x12 && r.PassEIT:
+			out = append(out, p...)
+		case pid == 0x11 && !r.NoSDT:
+			for _, sec := range r.sdtSec.Push(p) {
+				if ns := filterSDT(sec, r.PNR, r.SetPNR, r.StripCA); ns != nil {
+					out = append(out, Packetize(0x11, ns, &r.sdtCC)...)
+				}
+			}
+		case pid == 0x12 && !r.NoEIT:
+			for _, sec := range r.eitSec.Push(p) {
+				if ns := filterEIT(sec, r.PNR, r.SetPNR); ns != nil {
+					out = append(out, Packetize(0x12, ns, &r.eitCC)...)
+				}
+			}
 		}
 	}
 	return out
