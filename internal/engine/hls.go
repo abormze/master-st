@@ -26,7 +26,7 @@ type HLS struct {
 	target   float64
 	keep     int
 	lastUse  time.Time
-	psi      []byte
+	pat, pmt []byte
 	stopped  bool
 }
 
@@ -49,8 +49,15 @@ func (h *HLS) Feed(b []byte) {
 	for i := 0; i+ts.PacketSize <= len(b); i += ts.PacketSize {
 		p := b[i : i+ts.PacketSize]
 		pid := ts.PID(p)
-		if pid == 0 && ts.PUSI(p) {
-			h.psi = append(h.psi[:0], p...)
+		if ts.PUSI(p) {
+			if pl := ts.Payload(p); len(pl) > 1 && int(pl[0])+1 < len(pl) {
+				switch tid := pl[int(pl[0])+1]; {
+				case pid == 0 && tid == 0x00:
+					h.pat = append(h.pat[:0], p...)
+				case tid == 0x02:
+					h.pmt = append(h.pmt[:0], p...)
+				}
+			}
 		}
 		if h.curStart.IsZero() {
 			h.curStart = time.Now()
@@ -59,8 +66,9 @@ func (h *HLS) Feed(b []byte) {
 		if h.cur.Len() > 0 && ((ts.RandomAccess(p) && el >= h.target) || el >= h.target*3) {
 			h.cut(el)
 		}
-		if h.cur.Len() == 0 && len(h.psi) > 0 && pid != 0 {
-			h.cur.Write(h.psi)
+		if h.cur.Len() == 0 && len(h.pat) > 0 && pid != 0 {
+			h.cur.Write(h.pat)
+			h.cur.Write(h.pmt)
 		}
 		h.cur.Write(p)
 	}
