@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Master ST</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230ea5e9'/><text x='16' y='22' font-size='15' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>ST</text></svg>">
+<style>
+:root{--bg:#0b1220;--panel:#111a2e;--panel2:#16213a;--line:#24314f;--text:#e5ecf7;--muted:#8a9bbb;--acc:#0ea5e9;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--off:#64748b}
+body.light{--bg:#f3f6fb;--panel:#fff;--panel2:#f7f9fc;--line:#dbe3ef;--text:#1b2638;--muted:#66758f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:6px;padding:0 16px;height:54px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{font-weight:800;font-size:17px;margin-right:18px;display:flex;align-items:center;gap:8px}.logo b{background:var(--acc);color:#fff;border-radius:7px;padding:2px 7px;font-size:13px}
+nav a{padding:8px 12px;border-radius:8px;color:var(--muted)}nav a.on,nav a:hover{background:var(--panel2);color:var(--text)}
+.sp{flex:1}.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer}.btn:hover{border-color:var(--acc)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.d{color:var(--err)}.btn.s{padding:3px 9px;font-size:12px}
+main{padding:18px;max-width:1600px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.stat i{font-style:normal;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}.stat div{font-size:22px;font-weight:700}
+.tools{display:flex;gap:8px;margin:6px 0 12px;align-items:center;flex-wrap:wrap}.tools input[type=search]{flex:1;min-width:200px}
+h3{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--off);border-radius:12px;padding:11px 13px;cursor:pointer;position:relative}
+.card:hover{border-color:var(--acc)}.card.ok{border-left-color:var(--ok)}.card.err{border-left-color:var(--err)}.card.warn{border-left-color:var(--warn)}.card.dis{opacity:.5}
+.card .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:60px}.card .m{color:var(--muted);font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .r{position:absolute;right:11px;top:10px;font-size:12px;font-weight:700}.ok-t{color:var(--ok)}.err-t{color:var(--err)}.warn-t{color:var(--warn)}
+.bar{height:6px;background:var(--panel2);border-radius:4px;overflow:hidden;margin-top:6px}.bar span{display:block;height:100%;background:var(--ok);transition:width .4s}
+.lv{display:grid;grid-template-columns:34px 1fr 74px;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:4px}.lv .bar{margin:0}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}th{color:var(--muted);font-weight:600;background:var(--panel2)}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:12px}
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-start;justify-content:center;z-index:9;overflow:auto;padding:40px 10px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:760px;max-width:100%}.box>h2{margin:0;padding:14px 18px;border-bottom:1px solid var(--line);font-size:16px;display:flex;justify-content:space-between}
+.tabs{display:flex;gap:4px;padding:8px 14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.tabs a{padding:7px 12px;border-radius:8px 8px 0 0;color:var(--muted)}.tabs a.on{background:var(--panel2);color:var(--text)}
+.form{padding:14px 18px;display:grid;grid-template-columns:200px 1fr;gap:9px 14px;align-items:center}.form label{color:var(--muted);font-size:13px}.form .full{grid-column:1/-1}.form small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.form input[type=checkbox]{width:auto;transform:scale(1.2)}.foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line)}.foot .l{margin-right:auto}
+.inlist .row{display:flex;gap:6px;margin-bottom:6px}.inlist .row input{flex:1}
+.page{background:var(--panel);border:1px solid var(--line);border-radius:12px;max-width:900px}.page>h2{margin:0;padding:14px 18px;border-bottom:1px solid var(--line);font-size:16px}
+.side{display:grid;grid-template-columns:200px 1fr;gap:16px}.side .menu a{display:block;padding:8px 12px;border-radius:8px;color:var(--muted)}.side .menu a.on,.side .menu a:hover{background:var(--panel);color:var(--text)}
+#log{font-family:ui-monospace,monospace;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:75vh;overflow:auto}#log div{padding:1px 0;white-space:pre-wrap}.l1{color:var(--err)}.l2{color:var(--warn)}.l4{color:var(--muted)}
+#toast{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:20}#toast div{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);padding:10px 14px;border-radius:10px;min-width:220px}#toast .e{border-left-color:var(--err)}
+.login{max-width:360px;margin:12vh auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px}.login h1{margin:0 0 18px;font-size:22px}.login input{margin-bottom:10px}
+.pill{display:inline-block;padding:1px 7px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:11px;color:var(--muted);margin-right:4px}
+.es{font-size:12px;color:var(--muted);margin-top:6px}
+@media(max-width:800px){.form{grid-template-columns:1fr}.side{grid-template-columns:1fr}nav a{padding:8px 6px}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast"></div>
+<script>
+'use strict';
+const $=(s,e=document)=>e.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token=localStorage.getItem('mst_auth')||'',cfg={},sys={},live={a:{},s:{}},sysinfo=null,ws=null,filter=localStorage.getItem('mst_filter')||'',logs=[];
+if(localStorage.getItem('mst_theme')==='light')document.body.classList.add('light');
+function toast(t,err){const d=document.createElement('div');if(err)d.className='e';d.textContent=t;$('#toast').append(d);setTimeout(()=>d.remove(),4000)}
+async function api(cmd,o={}){const r=await fetch('/control/',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Basic '+btoa(unescape(encodeURIComponent(token)))},body:JSON.stringify({cmd,...o})});
+ if(r.status==401){logout();throw new Error('unauthorized')}const j=await r.json();if(j&&j.error&&cmd!=='update-check'){toast(j.error,1);throw new Error(j.error)}return j}
+function logout(){token='';localStorage.removeItem('mst_auth');if(ws)ws.close();showLogin()}
+function showLogin(){$('#app').innerHTML=`<form class="login"><h1><span class="logo"><b>ST</b> Master ST</span></h1><input id="lu" placeholder="Login" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password"><button class="btn p" style="width:100%">Sign in</button></form>`;
+ $('.login').onsubmit=async e=>{e.preventDefault();token=$('#lu').value+':'+$('#lp').value;try{await boot();localStorage.setItem('mst_auth',token)}catch(x){toast('Wrong login or password',1)}};$('#lu').focus()}
+async function boot(){sys=await api('status');cfg=await api('load');const st=await api('stream-status');(st.adapters||[]).forEach(a=>live.a[a.dvb_id]=a);(st.streams||[]).forEach(s=>live.s[s.channel_id]=s);
+ const l=await api('log');logs=l.log||[];connect();layout();route()}
+function connect(){if(ws)ws.close();ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/control/event/');
+ ws.onopen=()=>ws.send(JSON.stringify({scope:'auth',auth:token}));
+ ws.onmessage=e=>{const d=JSON.parse(e.data);switch(d.scope){case'adapter_event':live.a[d.dvb_id]=d;upd('a',d.dvb_id);break;case'stream_event':live.s[d.channel_id]=Object.assign(live.s[d.channel_id]||{},d);upd('s',d.channel_id);break;
+ case'sysinfo':sysinfo=d;stats();break;case'log_event':logs.push(...d.log);if(logs.length>3000)logs=logs.slice(-2000);if(location.hash=='#/log')renderLogLines();break;
+ case'set-stream':case'set-adapter':case'set-category':case'set-softcam':case'set-server':case'set-cas':reloadCfg();break;case'set-settings':cfg.settings=d.settings;break;case'set-config':cfg[d.key]=d.data;break}};
+ ws.onclose=()=>{if(token)setTimeout(connect,3000)}}
+let rcT;function reloadCfg(){clearTimeout(rcT);rcT=setTimeout(async()=>{cfg=await api('load');if(!location.hash||location.hash=='#/')route()},300)}
+function layout(){const t=(cfg.settings||{}).title||'Master ST';document.title=t;$('#app').innerHTML=`<header><a class="logo" href="#/"><b>ST</b>${esc(t)}</a><nav>
+ <a href="#/">Dashboard</a><a href="#/sessions">Sessions</a><a href="#/log">Log</a><a href="#/settings/general">Settings</a></nav><span class="sp"></span>
+ <button class="btn" onclick="editAdapter()">+ Adapter</button><button class="btn p" onclick="editStream()">+ Stream</button>
+ <button class="btn" title="Theme" onclick="theme()">◐</button><button class="btn" onclick="logout()">Logout</button></header><main id="main"></main>`}
+function theme(){document.body.classList.toggle('light');localStorage.setItem('mst_theme',document.body.classList.contains('light')?'light':'')}
+window.onhashchange=route;
+function route(){const h=location.hash||'#/';document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',h.startsWith(a.getAttribute('href'))&&(a.getAttribute('href')!='#/'||h=='#/')));
+ if(h.startsWith('#/sessions'))return pageSessions();if(h.startsWith('#/log'))return pageLog();if(h.startsWith('#/settings'))return pageSettings(h.split('/')[2]||'general');pageDash()}
+const kb=v=>v>=1000?(v/1000).toFixed(1)+' Mbit/s':(v||0)+' Kbit/s';
+const dur=s=>{s=s|0;const d=s/86400|0,h=s%86400/3600|0,m=s%3600/60|0;return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m}m ${s%60}s`};
+function stats(){const e=$('#stats');if(!e)return;const ss=cfg.make_stream||[],on=ss.filter(s=>(live.s[s.id]||{}).onair).length,en=ss.filter(s=>s.enable!==false).length;
+ const br=Object.values(live.s).reduce((a,s)=>a+(s.bitrate||0),0),si=sysinfo&&sysinfo.system;
+ e.innerHTML=`<div class="stat"><i>Streams on air</i><div><span class="ok-t">${on}</span> / ${en}</div></div><div class="stat"><i>Adapters</i><div>${(cfg.dvb_tune||[]).length} <small style="font-size:12px;color:var(--muted)">/ ${(sys.dvb_list||[]).length} found</small></div></div>
+ <div class="stat"><i>Total bitrate</i><div>${kb(br)}</div></div><div class="stat"><i>CPU</i><div>${si?si.cpu_total_usage+'%':'–'}</div></div>
+ <div class="stat"><i>Memory</i><div>${si?Math.round((si.mem_total-si.mem_available)/si.mem_total*100)+'%':'–'}</div></div><div class="stat"><i>Uptime</i><div>${dur(sysinfo?sysinfo.app.uptime:sys.uptime)}</div></div>`}
+function pageDash(){const m=$('#main');m.innerHTML=`${sys.passive?'<div class="stat" style="margin-bottom:12px;border-color:var(--warn)">Passive mode: adapters are read only (no tuning) — safe beside another running panel.</div>':''}<div class="stats" id="stats"></div>
+ <div class="tools"><input type="search" id="q" placeholder="Search streams and adapters…" value="${esc(filter)}"><select id="fs" style="width:auto"><option value="">All</option><option value="on">On air</option><option value="off">Errors</option><option value="dis">Disabled</option></select></div>
+ <h3>Adapters</h3><div class="grid" id="ga"></div><h3>Streams</h3><div class="grid" id="gs"></div>`;
+ $('#q').oninput=e=>{filter=e.target.value;localStorage.setItem('mst_filter',filter);cards()};$('#fs').onchange=cards;stats();cards()}
+function cards(){const q=filter.toLowerCase(),fs=$('#fs').value;const ad=(cfg.dvb_tune||[]).slice().sort((a,b)=>(a.adapter|0)-(b.adapter|0));
+ $('#ga').innerHTML=ad.filter(a=>!q||(a.name||'').toLowerCase().includes(q)).map(a=>`<div class="card" id="a-${a.id}" onclick="editAdapter('${a.id}')"></div>`).join('')||'<div class="m" style="color:var(--muted)">No adapters</div>';
+ ad.forEach(a=>upd('a',a.id));
+ const ss=(cfg.make_stream||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
+ $('#gs').innerHTML=ss.filter(s=>{if(q&&!(s.name||'').toLowerCase().includes(q)&&!(s.id||'').includes(q))return false;const l=live.s[s.id]||{};if(fs=='on')return l.onair;if(fs=='off')return s.enable!==false&&!l.onair;if(fs=='dis')return s.enable===false;return true})
+ .map(s=>`<div class="card" id="s-${s.id}" onclick="editStream('${s.id}')"></div>`).join('')||'<div style="color:var(--muted)">No streams</div>';ss.forEach(s=>upd('s',s.id))}
+function upd(k,id){const e=$('#'+k+'-'+id);if(!e)return;if(k=='a'){const a=(cfg.dvb_tune||[]).find(x=>x.id==id)||{},l=live.a[id]||{},lock=(l.status&16)>0,dis=a.enable===false;
+ e.className='card '+(dis?'dis':lock?'ok':l.status!==undefined?'err':'');
+ e.innerHTML=`<div class="t">${esc(a.name||id)}</div><div class="r ${lock?'ok-t':'err-t'}">${dis?'OFF':lock?kb(l.bitrate):'NO LOCK'}</div>
+ <div class="m">#${a.adapter|0}:${a.device|0} · ${esc(a.type||'S2')} ${esc(String(a.frequency||'').trim())}${esc(a.polarization||'')} ${esc(a.symbolrate||'')}${l.shared?' · <span class="warn-t">shared</span>':''}</div>
+ <div class="lv"><span>Sig</span><div class="bar"><span style="width:${l.signal|0}%"></span></div><span>${l.signal_db?(l.signal_db/100).toFixed(1)+' dBm':(l.signal|0)+'%'}</span></div>
+ <div class="lv"><span>SNR</span><div class="bar"><span style="width:${l.snr|0}%;background:var(--acc)"></span></div><span>${l.snr_db?(l.snr_db/100).toFixed(1)+' dB':(l.snr|0)+'%'}</span></div>
+ <div class="m">BER ${l.ber|0} · UNC ${l.unc|0}${l.error?' · <span class="err-t">'+esc(l.error)+'</span>':''}</div>`}
+ else{const s=(cfg.make_stream||[]).find(x=>x.id==id)||{},l=live.s[id]||{},dis=s.enable===false;const errs=(l.cc_error|0)+(l.pes_error|0);
+ e.className='card '+(dis?'dis':l.onair?(errs?'warn':'ok'):l.channel_id?'err':'');const inp=(s.input||[]);
+ e.innerHTML=`<div class="t">${esc(s.name||id)}</div><div class="r ${l.onair?'ok-t':'err-t'}">${dis?'OFF':l.onair?kb(l.bitrate):l.scrambled?'SCRAMBLED':'OFF AIR'}</div>
+ <div class="m">${esc((inp[(l.input_id||1)-1]||inp[0]||'').split('#')[0])}${inp.length>1?' <span class="pill">'+(l.input_id||1)+'/'+inp.length+'</span>':''}</div>
+ <div class="m">${l.cc_error?'<span class="warn-t">CC:'+l.cc_error+'</span> ':''}${l.pes_error?'<span class="warn-t">PES:'+l.pes_error+'</span> ':''}${l.scrambled?'<span class="err-t">Scrambled</span> ':''}<span class="pill">${esc(s.type||'spts')}</span>${l.clients?'<span class="pill">'+l.clients+' clients</span>':''}</div>`}}
+// ---------- forms
+function F(fields,data){return fields.map(f=>{if(f.h)return`<div class="full"><h3 style="margin:8px 0 0">${f.h}</h3></div>`;const v=get(data,f.k);let i;
+ if(f.t=='check')i=`<input type="checkbox" data-k="${f.k}" ${v===true||v==='true'?'checked':''}>`;
+ else if(f.t=='select')i=`<select data-k="${f.k}">${f.o.map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return`<option value="${esc(a)}" ${String(v??'')==String(a)?'selected':''}>${esc(b)}</option>`}).join('')}</select>`;
+ else if(f.t=='text')i=`<textarea data-k="${f.k}">${esc(Array.isArray(v)?v.join('\n'):v)}</textarea>`;
+ else i=`<input data-k="${f.k}" ${f.t=='num'?'data-n=1':''} ${f.t=='pass'?'type="password"':''} value="${esc(v)}" placeholder="${esc(f.ph||'')}">`;
+ return`<label>${f.l}</label><div>${i}${f.d?'<small>'+f.d+'</small>':''}</div>`}).join('')}
+function get(o,k){return k.split('.').reduce((a,b)=>a==null?a:a[b],o)}
+function set(o,k,v){const p=k.split('.');let a=o;p.slice(0,-1).forEach(x=>a=a[x]=a[x]||{});if(v===''||v===undefined||v===false&&!p.at(-1).startsWith('enable'))delete a[p.at(-1)];else a[p.at(-1)]=v}
+function collect(root,o){root.querySelectorAll('[data-k]').forEach(e=>{let v=e.type=='checkbox'?e.checked:e.value;if(e.dataset.n&&v!=='')v=Number(v);if(e.tagName=='TEXTAREA'&&e.dataset.lines)v=v.split('\n').map(x=>x.trim()).filter(Boolean);set(o,e.dataset.k,v)});return o}
+function modal(title,tabs,onSave,onDel,extra=''){const d=document.createElement('div');d.className='modal';const names=Object.keys(tabs);
+ d.innerHTML=`<div class="box"><h2>${esc(title)}<a href="javascript:" class="x">✕</a></h2>${names.length>1?'<div class="tabs">'+names.map((n,i)=>`<a href="javascript:" data-t="${i}" class="${i?'':'on'}">${n}</a>`).join('')+'</div>':''}
+ ${names.map((n,i)=>`<div class="form tab" data-t="${i}" style="${i?'display:none':''}">${tabs[n]}</div>`).join('')}<div class="foot">${onDel?'<button class="btn d l del">Remove</button>':''}${extra}<button class="btn x">Cancel</button><button class="btn p sv">Save</button></div></div>`;
+ document.body.append(d);d.querySelectorAll('.x').forEach(x=>x.onclick=()=>d.remove());d.onclick=e=>{if(e.target==d)d.remove()};
+ d.querySelectorAll('.tabs a').forEach(a=>a.onclick=()=>{d.querySelectorAll('.tabs a').forEach(b=>b.classList.toggle('on',b==a));d.querySelectorAll('.tab').forEach(t=>t.style.display=t.dataset.t==a.dataset.t?'':'none')});
+ d.querySelector('.sv').onclick=async()=>{try{await onSave(d);d.remove()}catch(e){}};if(onDel)d.querySelector('.del').onclick=async()=>{if(confirm('Remove?')){await onDel();d.remove()}};return d}
+// ---------- adapter
+function editAdapter(id){const a=JSON.parse(JSON.stringify((cfg.dvb_tune||[]).find(x=>x.id==id)||{enable:true,type:'S2',device:0,adapter:freeAdapter()}));
+ const dl=(sys.dvb_list||[]).map(d=>[d.adapter,`#${d.adapter} ${d.frontend||''}${d.busy?' (busy)':''}`]);
+ const tabs={General:F([{l:'Enable',k:'enable',t:'check'},{l:'Name',k:'name'},{l:'Adapter',k:'adapter',t:dl.length?'select':'num',o:dl},{l:'Device',k:'device',t:'num'},
+ {l:'Type',k:'type',t:'select',o:[['S','DVB-S'],['S2','DVB-S2'],['T','DVB-T'],['T2','DVB-T2'],['C','DVB-C'],['ATSC','ATSC']]},
+ {l:'Frequency',k:'frequency',d:'MHz'},{l:'Polarization',k:'polarization',t:'select',o:[['',''],['H','H'],['V','V'],['L','L'],['R','R']]},{l:'Symbol Rate',k:'symbolrate',d:'Ksym/s'},
+ {l:'Modulation',k:'modulation',t:'select',o:['','QPSK','8PSK','16APSK','32APSK','QAM16','QAM32','QAM64','QAM128','QAM256','AUTO']},{l:'FEC',k:'fec',t:'select',o:['','AUTO','1/2','2/3','3/4','3/5','4/5','5/6','7/8','8/9','9/10']},
+ {l:'Stream ID / PLS',k:'stream_id',t:'num'}],a),
+ LNB:F([{l:'LOF1',k:'lof1',t:'num',ph:'9750'},{l:'LOF2',k:'lof2',t:'num',ph:'10600'},{l:'SLOF',k:'slof',t:'num',ph:'11700'},{l:'Force Tone',k:'tone',t:'check'},
+ {l:'DiSEqC 1.0',k:'diseqc',t:'select',o:[['',''],['1','Port 1'],['2','Port 2'],['3','Port 3'],['4','Port 4']]},{l:'Roll-off',k:'rolloff',t:'select',o:[['','Auto'],['35','0.35'],['25','0.25'],['20','0.20']]},{l:'Bandwidth (T)',k:'bandwidth',t:'select',o:['','6','7','8']}],a),
+ Advanced:F([{l:'Budget Mode',k:'budget',t:'check',d:'Disable hardware PID filtering'},{l:'Buffer Size',k:'buffer_size',t:'num',d:'Kb'},{l:'Disable restart on errors',k:'no_restart',t:'check'},{l:'Shared',k:'shared',t:'check',d:'Read the adapter even when another program owns it'}],a)};
+ modal(id?'Adapter: '+(a.name||id):'New Adapter',tabs,async d=>{collect(d,a);['adapter','device'].forEach(k=>a[k]=Number(a[k]||0));await api('set-adapter',{id:id||undefined,adapter:a});toast('Adapter saved')},
+ id&&(async()=>{await api('set-adapter',{id,adapter:{remove:true}});toast('Adapter removed')}),id?`<button class="btn" onclick="api('restart-adapter',{id:'${id}'}).then(()=>toast('Restarting'))">Restart</button>`:'')}
+function freeAdapter(){const used=(cfg.dvb_tune||[]).map(a=>a.adapter|0);const f=(sys.dvb_list||[]).find(d=>!used.includes(d.adapter));return f?f.adapter:0}
+// ---------- stream
+function editStream(id){const s=JSON.parse(JSON.stringify((cfg.make_stream||[]).find(x=>x.id==id)||{enable:true,type:'spts',input:[]}));
+ const cats=[['','None']].concat((cfg.categories||[]).map(c=>[c.id,c.name]));const ad=(cfg.dvb_tune||[]).map(a=>a.id+' — '+a.name);
+ const inl=(s.input||[]).map(i=>inRow(i)).join('');const l=live.s[id]||{};
+ const info=id?`<div class="full">${l.es?l.es.map(e=>`<span class="pill">PID ${e.pid} ${e.codec}${e.lang?' '+e.lang:''}</span>`).join(''):''}${l.pnr?'<span class="pill">PNR '+l.pnr+'</span>':''}</div>
+ <label>HTTP</label><div><a href="/play/${id}" target="_blank">/play/${id}</a> · <a href="/play/${id}/index.m3u8" target="_blank">HLS</a></div>`:'';
+ const tabs={General:F([{l:'Enable',k:'enable',t:'check'},{l:'Name',k:'name'},{l:'Type',k:'type',t:'select',o:[['spts','SPTS (single program)'],['mpts','MPTS (multi program)']]},{l:'Category',k:'category',t:'select',o:cats},{l:'Channel Number',k:'lcn',t:'num'}],s)+info,
+ Input:`<div class="full inlist"><div id="ins">${inl}</div><button class="btn s" onclick="addIn()">+ Input</button><small>Examples: dvb://a001#pnr=1&amp;biss=1122334455667788 · udp://eth0@239.0.0.1:1234 · http://host/live.ts · http://host/index.m3u8 · file:///opt/promo.ts#loop<br>DVB adapters: ${ad.map(esc).join(', ')||'none'}</small></div>`,
+ Output:F([{l:'Outputs',k:'output',t:'text',d:'One per line: udp://239.1.1.1:1234 · rtp://… · http://0.0.0.0:8001/path'},{l:'HTTP Keep Active',k:'http_keep_active',t:'num',d:'Seconds to keep an on-demand stream running'}],s),
+ Backup:F([{l:'Backup Type',k:'backup_type',t:'select',o:[['','Active (switch on failure)'],['disable','Disabled']]},{l:'Start Delay',k:'backup_start_delay',t:'num',d:'Seconds without data before switching. Default 5'},{l:'Return Delay',k:'backup_return_delay',t:'num',d:'Seconds before going back to the first input'}],s),
+ Remux:F([{l:'Change PNR',k:'set_pnr',t:'num'},{l:'Change TSID',k:'set_tsid',t:'num'},{l:'Pass SDT',k:'pass_sdt',t:'check'},{l:'Pass EIT',k:'pass_eit',t:'check'},{l:'Service Name',k:'service_name'},{l:'Service Provider',k:'service_provider'}],s)};
+ const d=modal(id?'Stream: '+(s.name||id):'New Stream',tabs,async d=>{const ins=[...d.querySelectorAll('#ins .row')].map(r=>(r.querySelector('[type=checkbox]').checked?'':'!')+r.querySelector('.iu').value.trim()).filter(x=>x&&x!='!');
+ d.querySelectorAll('#ins [data-k]').forEach(e=>e.removeAttribute('data-k'));collect(d,s);s.input=ins;if(typeof s.output=='string')s.output=s.output.split('\n').map(x=>x.trim()).filter(Boolean);
+ if(!s.name)return toast('Name required',1),Promise.reject();await api('set-stream',{id:id||undefined,stream:s});toast('Stream saved')},
+ id&&(async()=>{await api('set-stream',{id,stream:{remove:true}});toast('Stream removed')}),id?`<button class="btn" onclick="api('restart-stream',{id:'${id}'}).then(()=>toast('Restarting'))">Restart</button>`:'');
+ if(!(s.input||[]).length)addIn()}
+function inRow(v){const off=v.startsWith('!');return`<div class="row"><input type="checkbox" ${off?'':'checked'} title="Enabled" style="width:auto"><input class="iu" value="${esc(off?v.slice(1):v)}" placeholder="dvb://a001#pnr=1"><button class="btn s" onclick="this.parentNode.remove()">✕</button></div>`}
+function addIn(){$('#ins').insertAdjacentHTML('beforeend',inRow(''))}
+// ---------- sessions
+async function pageSessions(){const m=$('#main');const r=await api('sessions');const ss=r.sessions||[];
+ m.innerHTML=`<div class="tools"><b>${ss.length} sessions</b><span class="sp"></span><input type="search" id="sq" placeholder="Filter…" style="max-width:300px"><button class="btn" onclick="pageSessions()">Refresh</button></div>
+ <table><tr><th>Channel</th><th>Client</th><th>Login</th><th>Type</th><th>Uptime</th><th>User-Agent</th><th></th></tr>${ss.map(s=>`<tr><td>${esc(s.channel_name)}</td><td>${esc(s.addr)}</td><td>${esc(s.login||'')}</td><td>${esc(s.type||'')}</td><td>${dur(s.uptime)}</td><td style="max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.ua)}</td><td><button class="btn s d" onclick="api('close-session',{id:${s.client_id}}).then(pageSessions)">Close</button></td></tr>`).join('')}</table>`;
+ $('#sq').oninput=e=>{const q=e.target.value.toLowerCase();m.querySelectorAll('tr').forEach((r,i)=>{if(i)r.style.display=r.textContent.toLowerCase().includes(q)?'':'none'})}}
+// ---------- log
+function pageLog(){$('#main').innerHTML=`<div class="tools"><input type="search" id="lq" placeholder="Filter log…"><select id="lt" style="width:auto"><option value="9">All</option><option value="1">Errors</option><option value="2">Warnings+</option></select><button class="btn" onclick="logs=[];renderLogLines()">Clear</button></div><div id="log"></div>`;
+ $('#lq').oninput=renderLogLines;$('#lt').onchange=renderLogLines;renderLogLines()}
+function renderLogLines(){const e=$('#log');if(!e)return;const q=($('#lq').value||'').toLowerCase(),t=+$('#lt').value;
+ e.innerHTML=logs.filter(l=>l.type<=t&&(!q||l.text.toLowerCase().includes(q))).slice(-1500).map(l=>`<div class="l${l.type}">${new Date(l.time*1000).toLocaleString()}  ${esc(l.text)}</div>`).join('');e.scrollTop=e.scrollHeight}
+// ---------- settings
+const SP={general:'General',http:'HTTP Play',hls:'HLS',users:'Users',groups:'Groups',softcam:'Softcam',servers:'Servers',config:'Config / Import',update:'Update',about:'About'};
+function pageSettings(p){$('#main').innerHTML=`<div class="side"><div class="menu">${Object.entries(SP).map(([k,v])=>`<a href="#/settings/${k}" class="${k==p?'on':''}">${v}</a>`).join('')}</div><div id="sp"></div></div>`;(S[p]||S.general)()}
+function pg(title,body,save){$('#sp').innerHTML=`<div class="page"><h2>${title}</h2><div class="form">${body}</div>${save?'<div class="foot"><button class="btn p" id="psv">Save</button></div>':''}</div>`;if(save)$('#psv').onclick=save}
+const S={
+general(){const st=cfg.settings||{};pg('General',F([{l:'Web Interface Name',k:'title',ph:'Master ST'},{l:'Instance Name',k:'instance_name'},{l:'Custom HTTP Server Name',k:'http_server_name'},
+ {l:'Allow X-Real-IP',k:'x_real_ip',t:'check'},{l:'HTTP Access Log',k:'http_access_log'},{l:'Update URL',k:'update_url',d:'Empty = official GitHub releases'}],st),async()=>{const o=collect($('#sp'),{...st});await api('set-settings',{settings:o});cfg.settings=o;toast('Saved')})},
+http(){const st=cfg.settings||{};pg('HTTP Play',`<label>Playlist</label><div><a href="/playlist.m3u8" target="_blank">/playlist.m3u8</a> · <a href="/playlist.m3u8?hls" target="_blank">HLS playlist</a></div>`+F([{l:'Allow HTTP access to all streams',k:'http_play_stream',t:'check'},
+ {l:'Allow HLS access to all streams',k:'http_play_hls',t:'check'},{l:'Path to TV logos',k:'http_play_tvg_logo'},{l:'Custom playlist name',k:'http_play_playlist_name'},{l:'M3U Header',k:'http_play_m3u_header'},{l:'HTTP Buffer Size',k:'http_output_buffer_size',t:'num',d:'Kb per client'}],st),
+ async()=>{const o=collect($('#sp'),{...st});await api('set-settings',{settings:o});cfg.settings=o;toast('Saved')})},
+hls(){const h=cfg.hls||{};pg('HLS',F([{l:'Duration',k:'duration',t:'num',d:'Segment duration, seconds. Default 3'},{l:'Quantity',k:'quantity',t:'num',d:'Segments in playlist. Default 4'},{l:'Session Timeout',k:'session_timeout',t:'num',d:'Seconds. Default 30'}],h),
+ async()=>{const o=collect($('#sp'),{...h});await api('set-config',{key:'hls',data:o});cfg.hls=o;toast('Saved')})},
+users(){const us=cfg.users||{};pg('Users',`<div class="full"><table><tr><th>Login</th><th>Type</th><th>Enabled</th><th>Token</th><th></th></tr>${Object.entries(us).map(([k,u])=>`<tr><td>${esc(k)}</td><td>${['','Admin','Observer','User'][u.type||1]}</td><td>${u.enable===false?'no':'yes'}</td><td>${esc(u.token||'')}</td><td><button class="btn s" onclick="editUser('${esc(k)}')">Edit</button></td></tr>`).join('')}</table><p><button class="btn p" onclick="editUser()">+ User</button></p></div>`)},
+groups(){const cs=cfg.categories||[];pg('Groups',`<div class="full"><table><tr><th>Name</th><th>Streams</th><th></th></tr>${cs.map(c=>`<tr><td>${esc(c.name)}</td><td>${(cfg.make_stream||[]).filter(s=>s.category==c.id).length}</td><td><button class="btn s" onclick="editItem('set-category','category','categories','${c.id}')">Edit</button></td></tr>`).join('')}</table><p><button class="btn p" onclick="editItem('set-category','category','categories')">+ Group</button></p></div>`)},
+softcam(){const cs=cfg.softcam||[];pg('Softcam',`<div class="full"><table><tr><th>Name</th><th>Type</th><th>Address</th><th></th></tr>${cs.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.type)}</td><td>${esc(c.host||'')}:${esc(c.port||'')}</td><td><button class="btn s" onclick="editItem('set-softcam','softcam','softcam','${c.id}')">Edit</button></td></tr>`).join('')}</table><p><button class="btn p" onclick="editItem('set-softcam','softcam','softcam')">+ Softcam</button></p><small>BISS keys are set per input (#biss=KEY). Newcamd softcam descrambling is stored for compatibility.</small></div>`)},
+servers(){const cs=cfg.servers||[];pg('Servers',`<div class="full"><table><tr><th>Name</th><th>Address</th><th></th></tr>${cs.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.host||'')}:${esc(c.port||'')}</td><td><a class="btn s" target="_blank" href="http://${esc(c.host)}:${esc(c.port||8000)}/">Open</a> <button class="btn s" onclick="editItem('set-server','server','servers','${c.id}')">Edit</button></td></tr>`).join('')}</table><p><button class="btn p" onclick="editItem('set-server','server','servers')">+ Server</button></p></div>`)},
+config(){pg('Config / Import',`<div class="full"><p>Import an <b>astra.conf</b> or Master ST config (users and passwords are kept). A backup is made before every import.</p>
+ <input type="file" id="cf" accept=".conf,.json"><p><button class="btn p" id="ci">Import file</button> <a class="btn" id="cd" href="javascript:">Download current config</a> <button class="btn" onclick="api('backup').then(r=>toast('Backup: '+r.file))">Backup now</button></p>
+ <h3>Edit</h3><textarea id="ce" style="min-height:380px">${esc(JSON.stringify(Object.assign({},cfg,{users:undefined}),null,2))}</textarea><p><button class="btn p" id="cs">Save config</button></p></div>`);
+ $('#ci').onclick=async()=>{const f=$('#cf').files[0];if(!f)return;try{const c=JSON.parse(await f.text());delete c.users;await api('upload',{config:c});toast('Imported');cfg=await api('load')}catch(e){toast('Invalid file: '+e.message,1)}};
+ $('#cs').onclick=async()=>{try{const c=JSON.parse($('#ce').value);delete c.users;await api('upload',{config:c});toast('Saved');cfg=await api('load')}catch(e){toast(e.message,1)}};
+ $('#cd').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)]));a.download='master-st.conf';a.click()}},
+async update(){pg('Update','<div class="full" id="uc">Checking…</div>');const r=await api('update-check');
+ $('#uc').innerHTML=`<p>Current version: <b>${esc(r.current)}</b> (${esc(r.build)})</p>${r.error?`<p class="err-t">${esc(r.error)}</p>`:`<p>Latest version: <b>${esc(r.latest)}</b></p><p style="white-space:pre-wrap;color:var(--muted)">${esc(r.notes||'')}</p>`}
+ ${r.available?'<button class="btn p" id="ua">Install update</button>':'<p class="ok-t">You are up to date.</p>'} <button class="btn" onclick="S.update()">Check again</button>`;
+ if(r.available)$('#ua').onclick=async()=>{$('#ua').disabled=true;$('#ua').textContent='Installing…';const x=await api('update-apply');toast('Updated to '+x.version+', restarting…');setTimeout(()=>location.reload(),6000)}},
+about(){pg('About',`<div class="full"><p><b>${esc(sys.product||'Master ST')}</b> ${esc(sys.version)} — ${esc(sys.commit)}</p><p>Host: ${esc(sys.hostname)}</p><p>DVB adapters found: ${(sys.dvb_list||[]).length}</p>
+ <table><tr><th>Adapter</th><th>Frontend</th><th>Type</th><th>MAC</th><th>Busy</th></tr>${(sys.dvb_list||[]).map(d=>`<tr><td>${d.adapter}:${d.device}</td><td>${esc(d.frontend)}</td><td>${esc(d.type)}</td><td>${esc(d.mac||'')}</td><td>${d.busy?'yes':'no'}</td></tr>`).join('')}</table>
+ <p><button class="btn d" onclick="confirm('Restart the panel?')&&api('restart').then(()=>toast('Restarting…'))">Restart panel</button></p></div>`)}};
+function editUser(k){const u=JSON.parse(JSON.stringify((cfg.users||{})[k]||{enable:true,type:3}));
+ modal(k?'User: '+k:'New User',{General:(k?'':F([{l:'Login',k:'_login'}],{}))+F([{l:'Enable',k:'enable',t:'check'},{l:'Type',k:'type',t:'select',o:[[1,'Admin'],[2,'Observer'],[3,'User (HTTP Play)']]},{l:'Password',k:'password',t:'pass',d:k?'Leave empty to keep':''},
+ {l:'Token',k:'token',d:'For ?token= play links'},{l:'Limit connections',k:'conlimit',t:'num'},{l:'Comment',k:'comment'}],u)},async d=>{collect(d,u);const id=k||u._login;delete u._login;u.type=Number(u.type);await api('set-user',{id,user:u});cfg=await api('load');S.users();toast('User saved')},
+ k&&(async()=>{await api('set-user',{id:k,user:{remove:true}});cfg=await api('load');S.users()}))}
+function editItem(cmd,key,list,id){const o=JSON.parse(JSON.stringify((cfg[list]||[]).find(x=>x.id==id)||{}));
+ const fl={category:[{l:'Name',k:'name'}],server:[{l:'Name',k:'name'},{l:'Address',k:'host'},{l:'Port',k:'port',t:'num'},{l:'Login',k:'login'},{l:'Password',k:'password',t:'pass'}],
+ softcam:[{l:'Name',k:'name'},{l:'Type',k:'type',t:'select',o:['newcamd','cccam']},{l:'Address',k:'host'},{l:'Port',k:'port',t:'num'},{l:'Login',k:'user'},{l:'Password',k:'pass',t:'pass'},{l:'DES Key',k:'key'},{l:'CaID',k:'caid'}]}[key];
+ modal(id?'Edit':'New',{General:F(fl,o)},async d=>{collect(d,o);await api(cmd,{id:id||undefined,[key]:o});cfg=await api('load');route();toast('Saved')},id&&(async()=>{await api(cmd,{id,[key]:{remove:true}});cfg=await api('load');route()}))}
+if(token)boot().catch(()=>showLogin());else showLogin();
+</script>
+</body>
+</html>
