@@ -217,10 +217,12 @@ func (f *Frontend) tune() error {
 	switch strings.ToUpper(t.Type) {
 	case "S", "S2", "":
 		lof1, lof2, slof := t.LOF1, t.LOF2, t.SLOF
-		if lof1 == 0 {
+		freq := t.Frequency
+		if lof1 == 0 && freq < 5000 {
+			lof1, lof2, slof = 5150, 0, 0 // standard C-band LNB
+		} else if lof1 == 0 {
 			lof1, lof2, slof = 9750, 10600, 11700
 		}
-		freq := t.Frequency
 		hi := lof2 > 0 && slof > 0 && freq >= slof
 		var ifreq int
 		switch {
