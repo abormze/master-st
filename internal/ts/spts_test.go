@@ -61,12 +61,12 @@ func TestSPTSLikeAstra(t *testing.T) {
 			}
 		}
 	}
-	for _, pid := range []uint16{1, 0x14, 0x1030} {
+	for _, pid := range []uint16{1, 0x1030} {
 		if got[pid] != 0 {
 			t.Errorf("pid %#x must be dropped", pid)
 		}
 	}
-	for _, pid := range []uint16{0, 0x800, 0x11, 0x12, 0x200, 0x1010, 0x1050} {
+	for _, pid := range []uint16{0, 0x800, 0x11, 0x12, 0x14, 0x200, 0x1010, 0x1050} {
 		if got[pid] == 0 {
 			t.Errorf("pid %#x missing", pid)
 		}

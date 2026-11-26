@@ -70,7 +70,7 @@ func (r *Remux) Process(in []byte, out []byte) []byte {
 			continue
 		}
 		switch {
-		case r.PNR == 0 || r.NoFilter || r.pids[pid]:
+		case r.PNR == 0 || r.NoFilter || r.pids[pid] || pid == 0x14:
 			out = append(out, p...)
 		case pid == 0x11 && r.PassSDT, pid == 0x12 && r.PassEIT:
 			out = append(out, p...)
