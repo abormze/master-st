@@ -436,7 +436,9 @@ func clamp(v, a, b int) int {
 
 // OpenStream opens the demux with a budget (all PIDs) filter and returns a reader of TS packets.
 func (f *Frontend) OpenStream() (*os.File, error) {
-	fd, err := syscall.Open(dmxPath(f.t.Adapter, f.t.Device), syscall.O_RDONLY, 0)
+	// Non-blocking so the runtime poller serves reads and Close can interrupt them;
+	// a blocking read on a demux without signal can hang for hours in some drivers.
+	fd, err := syscall.Open(dmxPath(f.t.Adapter, f.t.Device), syscall.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return nil, fmt.Errorf("open demux: %w", err)
 	}
@@ -462,7 +464,7 @@ func (f *Frontend) OpenStream() (*os.File, error) {
 
 func (f *Frontend) Close() {
 	if f.dmx >= 0 {
-		ioctlInt(f.dmx, dmxStop, 0)
+		// No DMX_STOP: it can block in the driver; closing the demux file releases the filter.
 		f.dmx = -1 // the *os.File owns the descriptor
 	}
 	if f.fe >= 0 {

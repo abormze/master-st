@@ -64,7 +64,9 @@ func (s *Stream) start() {
 func (s *Stream) stop() {
 	if s.cancel != nil {
 		s.cancel()
-		<-s.done
+		if !waitDone(s.done, stopTimeout) {
+			s.m.Log.Warn("[%s] stream did not stop in %v, detached", s.Name, stopTimeout)
+		}
 	}
 	s.mu.Lock()
 	if s.hls != nil {

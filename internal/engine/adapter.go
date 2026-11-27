@@ -62,7 +62,9 @@ func (a *Adapter) start() {
 func (a *Adapter) stop() {
 	if a.cancel != nil {
 		a.cancel()
-		<-a.done
+		if !waitDone(a.done, stopTimeout) {
+			a.m.Log.Warn("[%s] adapter did not stop in %v, detached", a.label(), stopTimeout)
+		}
 	}
 	a.hub.Close()
 }
@@ -182,6 +184,19 @@ func (a *Adapter) session(ctx context.Context, fe *dvb.Frontend) {
 			}
 			noLock = 0
 		}
+	}
+}
+
+// stopTimeout bounds how long Apply waits for a stopping adapter or stream, so a
+// hung driver call can never hold the manager lock.
+const stopTimeout = 5 * time.Second
+
+func waitDone(done <-chan struct{}, d time.Duration) bool {
+	select {
+	case <-done:
+		return true
+	case <-time.After(d):
+		return false
 	}
 }
 
