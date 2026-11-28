@@ -40,6 +40,9 @@ func Load(path string) (*Config, error) {
 	if c.data == nil {
 		c.data = M{}
 	}
+	if c.cleanAll() {
+		c.save()
+	}
 	return c, nil
 }
 
@@ -235,6 +238,7 @@ func (c *Config) Upsert(key, id string, item M) (string, bool, error) {
 	} else {
 		item = clone(item).(M)
 		delete(item, "remove")
+		cleanItem(key, item)
 		item["id"] = id
 		if idx >= 0 {
 			arr[idx] = item
@@ -296,7 +300,7 @@ func Num(m M, k string) float64 {
 	case float64:
 		return v
 	case string:
-		f, _ := strconv.ParseFloat(stringsTrim(v), 64)
+		f, _ := strconv.ParseFloat(Clean(v), 64)
 		return f
 	case bool:
 		if v {

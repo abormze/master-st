@@ -163,8 +163,12 @@ func (s *Server) command(cmd string, req map[string]any, login string, user conf
 		return map[string]any{"status": true}, nil
 	case "test-softcam":
 		return map[string]any{"status": false, "error": "softcam test is not available yet"}, nil
-	case "scan-init":
-		return map[string]any{"id": "scan-" + strconv.FormatInt(time.Now().Unix(), 36), "error": "use the stream info panel: programs are detected automatically"}, nil
+	case "scan", "scan-init":
+		r, err := s.M.Scan(idStr(req["id"]), 15*time.Second)
+		if err != nil {
+			return nil, err
+		}
+		return r, nil
 	case "scan-check", "scan-kill":
 		return map[string]any{"status": true}, nil
 	case "backup":
