@@ -147,7 +147,11 @@ func (s *Stream) playInput(ctx context.Context, idx int, raw string, timeout tim
 	}
 	r.StripCA = in.Opt("cam") != ""
 	var key *csa.Key
-	if b := firstNonEmpty(in.Opt("biss"), config.Str(s.cfg, "biss")); b != "" {
+	adBiss := ""
+	if in.Format == "dvb" {
+		adBiss = config.Str(s.m.Cfg.Find("dvb_tune", in.Addr), "biss")
+	}
+	if b := firstNonEmpty(in.Opt("biss"), config.Str(s.cfg, "biss"), adBiss); b != "" {
 		key, err = csa.NewBISS(b)
 		if err != nil {
 			s.m.Log.Error("[%s i/%d] %v", s.Name, idx+1, err)

@@ -18,8 +18,11 @@ import (
 	"masterst/internal/version"
 )
 
-// DefaultUpdateURL is the GitHub release metadata of the latest version.
-const DefaultUpdateURL = "https://github.com/abormze/master-st/releases/latest/download/latest.json"
+// DefaultUpdateURL is the GitHub Pages mirror of the latest release metadata.
+const DefaultUpdateURL = "https://abormze.github.io/MTK-MEDIA/master-st/latest.json"
+
+// FallbackUpdateURL is used when the default mirror is unreachable.
+const FallbackUpdateURL = "https://github.com/abormze/master-st/releases/latest/download/latest.json"
 
 // Updater replaces the running binary in place (previous one kept as <bin>.prev) and restarts.
 type Updater struct {
@@ -48,7 +51,11 @@ func (u *Updater) Restart() {
 
 func fetchRelease(url string) (*Release, error) {
 	if url == "" {
-		url = DefaultUpdateURL
+		rel, err := fetchRelease(DefaultUpdateURL)
+		if err != nil {
+			rel, err = fetchRelease(FallbackUpdateURL)
+		}
+		return rel, err
 	}
 	c := &http.Client{Timeout: 20 * time.Second}
 	resp, err := c.Get(url)
@@ -127,10 +134,16 @@ func (u *Updater) Apply(url string, log *engine.Log) (any, error) {
 		os.Remove(newBin)
 		return nil, errors.New("checksum mismatch")
 	}
-	out, err := exec.Command(newBin, "-version").CombinedOutput()
+	var out []byte
+	for i := 0; i < 5; i++ {
+		if out, err = exec.Command(newBin, "-version").CombinedOutput(); err == nil {
+			break
+		}
+		time.Sleep(300 * time.Millisecond)
+	}
 	if err != nil || !strings.Contains(string(out), version.Name) {
 		os.Remove(newBin)
-		return nil, errors.New("new binary failed self test: " + strings.TrimSpace(string(out)))
+		return nil, fmt.Errorf("new binary failed self test: %v %s", err, strings.TrimSpace(string(out)))
 	}
 	os.Remove(u.Bin + ".prev")
 	os.Link(u.Bin, u.Bin+".prev")
