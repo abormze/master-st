@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 	"unsafe"
@@ -117,42 +118,75 @@ type Device struct {
 func fePath(a, d int) string  { return fmt.Sprintf("/dev/dvb/adapter%d/frontend%d", a, d) }
 func dmxPath(a, d int) string { return fmt.Sprintf("/dev/dvb/adapter%d/demux%d", a, d) }
 
-// List scans /dev/dvb for frontends.
-func List() []Device {
-	var out []Device
-	fes, _ := filepath.Glob("/dev/dvb/adapter*/frontend*")
-	for _, f := range fes {
-		var a, d int
-		fmt.Sscanf(f, "/dev/dvb/adapter%d/frontend%d", &a, &d)
-		dev := Device{Adapter: a, Device: d}
+var hungFrontends sync.Map
+
+func probeDevice(f string, a, d int) Device {
+	dev := Device{Adapter: a, Device: d}
+	if b, err := os.ReadFile(fmt.Sprintf("/sys/class/net/dvb%d_%d/address", a, d)); err == nil {
+		dev.MAC = strings.TrimSpace(string(b))
+	}
+	if _, hung := hungFrontends.Load(f); hung {
+		dev.Frontend = "hung (driver fault)"
+		dev.Busy = true
+		return dev
+	}
+	ch := make(chan Device, 1)
+	go func() {
+		res := dev
 		fd, err := syscall.Open(f, syscall.O_RDONLY|syscall.O_NONBLOCK, 0)
 		if err == nil {
 			var info [168]byte
 			if ioctl(fd, feGetInfo, unsafe.Pointer(&info[0])) == nil {
-				dev.Frontend = strings.TrimRight(string(info[:128]), "\x00")
+				res.Frontend = strings.TrimRight(string(info[:128]), "\x00")
 				switch *(*uint32)(unsafe.Pointer(&info[128])) {
 				case 0:
-					dev.Type = "S"
+					res.Type = "S"
 				case 1:
-					dev.Type = "C"
+					res.Type = "C"
 				case 2:
-					dev.Type = "T"
+					res.Type = "T"
 				case 3:
-					dev.Type = "ATSC"
+					res.Type = "ATSC"
 				}
 			}
 			syscall.Close(fd)
 		}
 		if fd, err := syscall.Open(f, syscall.O_RDWR|syscall.O_NONBLOCK, 0); err != nil {
-			dev.Busy = errors.Is(err, syscall.EBUSY)
+			res.Busy = errors.Is(err, syscall.EBUSY)
 		} else {
 			syscall.Close(fd)
 		}
-		if b, err := os.ReadFile(fmt.Sprintf("/sys/class/net/dvb%d_%d/address", a, d)); err == nil {
-			dev.MAC = strings.TrimSpace(string(b))
-		}
-		out = append(out, dev)
+		ch <- res
+	}()
+	select {
+	case res := <-ch:
+		return res
+	case <-time.After(400 * time.Millisecond):
+		hungFrontends.Store(f, true)
+		dev.Frontend = "hung (driver fault)"
+		dev.Busy = true
+		return dev
 	}
+}
+
+// List scans /dev/dvb for frontends without blocking on hung kernel drivers.
+func List() []Device {
+	fes, _ := filepath.Glob("/dev/dvb/adapter*/frontend*")
+	if len(fes) == 0 {
+		return nil
+	}
+	out := make([]Device, len(fes))
+	var wg sync.WaitGroup
+	for i, f := range fes {
+		var a, d int
+		fmt.Sscanf(f, "/dev/dvb/adapter%d/frontend%d", &a, &d)
+		wg.Add(1)
+		go func(idx int, path string, ad, dv int) {
+			defer wg.Done()
+			out[idx] = probeDevice(path, ad, dv)
+		}(i, f, a, d)
+	}
+	wg.Wait()
 	return out
 }
 
